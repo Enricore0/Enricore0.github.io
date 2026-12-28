@@ -5,11 +5,11 @@
 <title>Accesso riservato</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0b2226;color:#e8f0ee;font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
-main{width:min(440px,100%)}h1{font-size:30px;line-height:1.15;margin:0 0 10px}p{color:#a5bdba;margin:0 0 18px}
-label{display:block;margin:0 0 6px;font-weight:600}input,textarea{width:100%;font:inherit;color:inherit;background:#103035;border:1px solid #2c5158;border-radius:10px;padding:13px 14px;margin:0 0 16px}
-textarea{height:130px;font:12px/1.4 ui-monospace,monospace}button{width:100%;font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px;background:#2fb6a0;color:#06201f;cursor:pointer}
-button:disabled{opacity:.5}:focus-visible{outline:3px solid #ee7d45;outline-offset:2px}#msg{min-height:26px;margin:14px 0 0;color:#ffb08a}[hidden]{display:none!important}li{margin:0 0 6px}ul{padding-left:20px;color:#a5bdba}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#060d20;color:#edf3fd;font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{width:min(440px,100%)}h1{font-size:30px;line-height:1.15;margin:0 0 10px}p{color:#a4b6d8;margin:0 0 18px}
+label{display:block;margin:0 0 6px;font-weight:600}input,textarea{width:100%;font:inherit;color:inherit;background:#0c1a38;border:1px solid #2b4680;border-radius:10px;padding:13px 14px;margin:0 0 16px}
+textarea{height:130px;font:12px/1.4 ui-monospace,monospace}button{width:100%;font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px;background:#5fd4ff;color:#03121c;cursor:pointer}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid #ffffff;outline-offset:2px}#msg{min-height:26px;margin:14px 0 0;color:#ffb08a}[hidden]{display:none!important}li{margin:0 0 6px}ul{padding-left:20px;color:#a4b6d8}
 </style></head><body><main>
 <form id="entra" hidden><h1>Accesso riservato</h1><p>I dati si aprono solo con la password.</p>
 <input name="username" autocomplete="username" value="quantsfera" hidden><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required><button>Entra</button></form>
@@ -32,7 +32,7 @@ $('entra').onsubmit=async e=>{e.preventDefault();const q=e.target.querySelector(
  try{k=await apriChiave($('p').value,CH)}catch{q.disabled=false;$('p').value='';return msg('Password sbagliata.')}
  try{const u=new Uint8Array(await(await fetch('dati.bin',{cache:'no-store'})).arrayBuffer()),n=k.algorithm.modulusLength/8,a=await C.importKey('raw',await C.decrypt(RSA,k,u.slice(0,n)),'AES-GCM',false,['decrypt'])
  const z=await C.decrypt({name:'AES-GCM',iv:u.slice(n,n+12)},a,u.slice(n+12)),F=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()),h=F['index.html'];delete F['index.html']
- const s='<script>const __D='+JSON.stringify(F).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,' ')+';window.fetch=u=>Promise.resolve(u in __D?new Response(__D[u]):new Response("",{status:404}))<\/script>'
+ const s='<script>const __F=window.fetch.bind(window),__D='+JSON.stringify(F).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,' ')+';window.fetch=(u,o)=>String(u).startsWith("https://data-api.binance.vision/api/v3/ticker/price?")?__F(u,o):Promise.resolve(u in __D?new Response(__D[u]):new Response("",{status:404}))<\/script>'
  document.open();document.write(h.replace('<head>',()=>'<head><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">'+s));document.close()}catch(x){q.disabled=false;msg('Dati non disponibili: riprova fra poco.')}}
 let CH;fetch('chiave.json',{cache:'no-store'}).then(async r=>{if(r.status===404)return $('crea').hidden=false;CH=await r.json();$('entra').hidden=false;$('p').focus()}).catch(()=>msg('Sito non raggiungibile: riprova fra poco.'))
 </script></body></html>
